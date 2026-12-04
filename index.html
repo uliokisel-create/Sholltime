@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eaf3ff">
+<meta name="description" content="Школьное расписание и таймер уроков для 10 А">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>SchoolTime — 10 «А»</title>
+<style>
+:root{--ink:#20324d;--muted:#71819b;--glass:rgba(255,255,255,.62);--line:rgba(255,255,255,.82);--blue:#6c91e8;--purple:#a58ce8}
+*{box-sizing:border-box}
+@keyframes bgFlow{0%{background-position:0% 20%}100%{background-position:100% 80%}}
+@keyframes floatA{0%{transform:translate(0,0) scale(.9)}100%{transform:translate(45px,38px) scale(1.12)}}
+@keyframes floatB{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-42px,-48px) scale(.88)}}
+@keyframes shimmer{0%{transform:translateX(-160%) rotate(18deg)}100%{transform:translateX(260%) rotate(18deg)}}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(8px);opacity:.55}
+body:before{width:260px;height:260px;left:-100px;top:8%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(145,190,255,.3) 60%,transparent 73%);animation:floatA 13s ease-in-out infinite alternate}
+body:after{width:320px;height:320px;right:-130px;bottom:4%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(190,158,255,.34) 58%,transparent 73%);animation:floatB 17s ease-in-out infinite alternate}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(145deg,#e9f4ff,#f4efff 55%,#e7f7f5);background-size:180% 180%;animation:bgFlow 16s ease-in-out infinite alternate;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 18px}
+.brand{font-weight:850;letter-spacing:-.7px;font-size:21px}.brand span{color:#7d83d8}
+.pill{font-size:12px;font-weight:700;color:#66789b;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:99px;padding:8px 11px;backdrop-filter:blur(16px)}
+.card{background:var(--glass);border:1px solid var(--line);box-shadow:0 18px 48px rgba(89,111,163,.13),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-radius:26px;padding:20px;margin-bottom:14px;animation:enter .7s both;transition:transform .35s ease,box-shadow .35s ease;position:relative}
+.hero{padding:22px;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;top:-35%;left:-55%;width:35%;height:170%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:rotate(18deg);animation:shimmer 8s ease-in-out infinite;pointer-events:none}.hero>*{position:relative;z-index:1}.timer{animation:enter .8s both}.hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-75px;top:-95px;background:linear-gradient(135deg,rgba(255,255,255,.65),rgba(163,174,255,.15));pointer-events:none}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:8px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:800}
+.status{border-radius:99px;padding:7px 10px;font-size:11px;font-weight:800;background:#e4f6ed;color:#27845b}.status.break{background:#fff1d9;color:#a66b19}.status.done{background:#e9eaf4;color:#66708c}
+h1{font-size:27px;line-height:1.15;letter-spacing:-1px;margin:20px 0 5px}.sub{color:var(--muted);font-size:14px}
+.timer{font-size:clamp(48px,14vw,68px);font-weight:850;letter-spacing:-3px;line-height:1;margin:18px 0 5px;font-variant-numeric:tabular-nums}
+.timerlabel{font-size:13px;color:var(--muted)}
+.track{height:9px;background:rgba(111,132,174,.14);border-radius:99px;overflow:hidden;margin:17px 0 8px}.fill{height:100%;width:0;background:linear-gradient(90deg,#7ba8ef,#a68de9);border-radius:99px;transition:width .5s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.next{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;margin-top:16px;border-top:1px solid rgba(123,143,178,.18)}
+.next strong{display:block;font-size:15px;margin-top:4px}.next small{color:var(--muted)}
+.section-title{font-size:16px;font-weight:850;margin:2px 2px 12px}
+.dayrow{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 12px;scrollbar-width:none}.dayrow::-webkit-scrollbar{display:none}
+.day{border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.42);color:#71819b;border-radius:15px;padding:10px 13px;font-weight:750;white-space:nowrap;font-size:12px}
+.day.active{background:linear-gradient(135deg,#7ea7ed,#a58fe8);color:white;box-shadow:0 7px 18px rgba(126,144,220,.25)}
+.lesson-list{display:grid;gap:8px}.lesson{display:flex;align-items:center;gap:12px;padding:12px;border-radius:17px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.7)}
+.num{width:32px;height:32px;display:grid;place-items:center;border-radius:11px;background:rgba(133,159,224,.15);color:#657fbe;font-weight:850;font-size:13px;flex-shrink:0}
+.lesson.current{background:rgba(226,240,255,.85);border-color:#a9c5f6;box-shadow:0 5px 16px rgba(105,144,208,.12)}
+.lesson-name{font-weight:750;font-size:14px}.lesson-time{font-size:11px;color:var(--muted);margin-top:4px}
+.lesson-state{margin-left:auto;font-size:10px;color:#71819b;font-weight:800;white-space:nowrap}
+details summary{font-weight:800;cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
+details summary:after{content:"＋";float:right;color:#7e8eb2}details[open] summary:after{content:"−"}
+.editor{display:grid;gap:9px;margin-top:15px}.field{display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:700}
+input{width:100%;border:1px solid rgba(151,169,207,.35);background:rgba(255,255,255,.65);border-radius:12px;padding:11px 12px;color:var(--ink);font:inherit;font-size:14px;outline:none}
+button{border:0;border-radius:13px;padding:12px 15px;background:linear-gradient(135deg,#789fe9,#a18be3);color:white;font-weight:800;font-size:13px}
+.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:12px 2px 0}
+footer{text-align:center;color:#8b98ad;font-size:11px;padding:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">✦ School<span>Time</span></div><div class="pill">10 «А» · I смена</div></header>
+<section class="card hero">
+  <div class="topline"><div class="eyebrow" id="dayDate">Сегодня</div><div class="status" id="status">Загружаю…</div></div>
+  <h1 id="mainTitle">Твой школьный день</h1>
+  <div class="sub" id="mainSub">Расписание 10 «А»</div>
+  <div class="timer" id="timer">--:--</div>
+  <div class="timerlabel" id="timerLabel">до следующего звонка</div>
+  <div class="track"><div class="fill" id="progress"></div></div>
+  <div class="meta"><span id="fromTime">--:--</span><span id="toTime">--:--</span></div>
+  <div class="next"><div><small id="nextCaption">ДАЛЬШЕ</small><strong id="nextName">—</strong></div><div class="pill" id="nextTime">—</div></div>
+</section>
+<div class="section-title">Расписание на неделю</div>
+<div class="dayrow" id="days"></div>
+<section class="card">
+  <div class="topline" style="margin-bottom:14px"><div><div class="eyebrow" id="listDay">Понедельник</div><div style="font-weight:850;font-size:18px;margin-top:4px">Уроки и звонки</div></div><div class="pill">7 уроков</div></div>
+  <div class="lesson-list" id="lessonList"></div>
+</section>
+<section class="card">
+ <details>
+  <summary>✎ Изменить названия предметов</summary>
+  <div class="editor" id="editor"></div>
+  <button id="save">Сохранить расписание</button>
+  <div class="hint">Изменения сохраняются в браузере на этом телефоне.</div>
+ </details>
+</section>
+<footer>SchoolTime · расписание звонков для 10 «А»</footer>
+</div>
+<script>
+const days=["Понедельник","Вторник","Среда","Четверг","Пятница"];
+const shortDays=["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"];
+const defaultSubjects=[
+["Разговор о важном","Литература","Алгебра","География","Основы безопасности и защиты Родины","Обществознание","Алгебра"],
+["Физическая культура","Английский язык","Русский язык","Физика","Обществознание","История","Алгебра"],
+["Геометрия","Литература","Геометрия","Английский язык","Химия","Экономика","Биология"],
+["Русский язык","Информатика","Обществознание","Алгебра","История","Вероятность и статистика","Экономика"],
+["Физическая культура","Литература","Обществознание","Физика","Английский язык","Индивидуальный проект","Геометрия"]
+];
+const monday=[["08:00","08:30"],["08:35","09:15"],["09:30","10:10"],["10:25","11:05"],["11:20","12:00"],["12:05","12:45"],["12:50","13:30"]];
+const tueFri=[["08:00","08:40"],["08:45","09:25"],["09:40","10:20"],["10:35","11:15"],["11:30","12:10"],["12:15","12:55"],["13:00","13:40"]];
+let subjects=JSON.parse(localStorage.getItem("schooltime_subjects")||"null")||defaultSubjects.map(x=>[...x]);
+let selectedDay=(new Date().getDay()+6)%7;
+const $=id=>document.getElementById(id);
+function mins(t){let [h,m]=t.split(":").map(Number);return h*60+m}
+function fmt(n){return String(n).padStart(2,"0")}
+function nowMin(d){return d.getHours()*60+d.getMinutes()}
+function scheduleFor(day){let times=day===0?monday:tueFri;let arr=[];times.forEach((t,i)=>{arr.push({type:"lesson",n:i+1,name:subjects[day][i],start:t[0],end:t[1]});if(i<6){let b=day===0?[5,15,15,15,5,5][i]:[5,15,15,15,5,5][i];let s=mins(t[1]),e=s+b;arr.push({type:"break",n:i+1,start:fmt(Math.floor(s/60))+":"+fmt(s%60),end:fmt(Math.floor(e/60))+":"+fmt(e%60)});}});return arr}
+function renderDayButtons(){ const allDays=[...days,"Суббота","Воскресенье"]; $("days").innerHTML=allDays.map((d,i)=>`<button class="day ${i===selectedDay?"active":""}" data-day="${i}">${shortDays[i]} · ${d}</button>`).join("");document.querySelectorAll(".day").forEach(b=>b.onclick=()=>{selectedDay=+b.dataset.day;renderList();renderDayButtons();})}
+function renderList(){if(selectedDay>4){$("listDay").textContent=(selectedDay===5?"Суббота":"Воскресенье")+" · СВОБОДА 🎉";$("lessonList").innerHTML='<div class="lesson"><div class="num">✦</div><div><div class="lesson-name">Выходной день!</div><div class="lesson-time">Уроков нет. Можно отдыхать 💎</div></div></div>';return}let arr=scheduleFor(selectedDay);$("listDay").textContent=days[selectedDay];$("lessonList").innerHTML=arr.map(x=>x.type==="lesson"?`<div class="lesson" data-lesson="${x.n}"><div class="num">${x.n}</div><div><div class="lesson-name">${x.name}</div><div class="lesson-time">${x.start} — ${x.end}</div></div><div class="lesson-state"></div></div>`:`<div class="lesson" style="padding:8px 12px;opacity:.78"><div class="num" style="background:rgba(235,190,115,.18);color:#b1833f">☕</div><div><div class="lesson-name" style="font-size:12px">Перемена</div><div class="lesson-time">${x.start} — ${x.end}</div></div></div>`).join("");}
+function renderEditor(){ $("editor").innerHTML=subjects.map((row,d)=>`<div style="font-weight:850;margin-top:7px">${days[d]}</div>`+row.map((s,i)=>`<label class="field">${i+1}-й урок<input data-d="${d}" data-i="${i}" value="${s.replaceAll('"','&quot;')}"></label>`).join("")).join("");}
+$("save").onclick=()=>{document.querySelectorAll("#editor input").forEach(i=>subjects[+i.dataset.d][+i.dataset.i]=i.value.trim()||defaultSubjects[+i.dataset.d][+i.dataset.i]);localStorage.setItem("schooltime_subjects",JSON.stringify(subjects));renderList();tick();$("save").textContent="Сохранено ✓";setTimeout(()=>$("save").textContent="Сохранить расписание",1600)};
+function tick(){
+ const d=new Date(),day=(d.getDay()+6)%7,clock=nowMin(d);$("dayDate").textContent=d.toLocaleDateString("ru-RU",{day:"numeric",month:"long"}); 
+ if(day>4){const weekendName=day===5?"Суббота":"Воскресенье";$("status").className="status done";$("status").textContent="✦ СВОБОДА";$("mainTitle").textContent="Выходной! 🎉";$("mainSub").textContent=weekendName+" — уроков нет, отдыхаем";$("timer").textContent="☺";$("timerLabel").textContent="Никаких уроков сегодня";$("progress").style.width="0%";$("fromTime").textContent="";$("toTime").textContent="";$("nextCaption").textContent="СЛЕДУЮЩИЙ УЧЕБНЫЙ ДЕНЬ";$("nextName").textContent="Понедельник · 1-й урок";$("nextTime").textContent="08:00";return}
+ const arr=scheduleFor(day);let active=null,next=null,prev=null;
+ for(let x of arr){if(clock>=mins(x.start)&&clock<mins(x.end)){active=x;break}if(clock<mins(x.start)){next=x;break}prev=x}
+ let target=active||next;
+ if(!target){$("status").className="status done";$("status").textContent="Занятия закончились";$("mainTitle").textContent="До завтра! ✨";$("mainSub").textContent="Все уроки на сегодня завершены";$("timer").textContent="✓";$("timerLabel").textContent="Хорошего отдыха";$("progress").style.width="100%";$("fromTime").textContent="";$("toTime").textContent="";$("nextCaption").textContent="ЗАВТРА";$("nextName").textContent=day===4?"Понедельник":days[day+1];$("nextTime").textContent="08:00";return}
+ const start=mins(target.start),end=mins(target.end),remain=end-clock,elapsed=clock-start;
+ $("timer").textContent=fmt(Math.floor(remain/60))+":"+fmt(remain%60);$("fromTime").textContent=target.start;$("toTime").textContent=target.end;$("progress").style.width=Math.max(0,Math.min(100,elapsed/(end-start)*100))+"%";
+ if(active?.type==="lesson"){$("status").className="status";$("status").textContent="● Урок идёт";$("mainTitle").textContent=active.name;$("mainSub").textContent="Урок №"+active.n;$("timerLabel").textContent="осталось до конца урока";$("nextCaption").textContent="ПОСЛЕ ЗВОНКА";$("nextName").textContent="Перемена";$("nextTime").textContent=active.end}
+ else if(active?.type==="break"){$("status").className="status break";$("status").textContent="☕ Перемена";$("mainTitle").textContent="Можно отдохнуть";$("mainSub").textContent="Перемена после урока №"+active.n;$("timerLabel").textContent="до начала следующего урока";$("nextCaption").textContent="СЛЕДУЮЩИЙ УРОК";$("nextName").textContent=subjects[day][active.n];$("nextTime").textContent=active.end}
+ else {$("status").className="status";$("status").textContent="Скоро начало";$("mainTitle").textContent=target.type==="lesson"?target.name:"Перемена";$("mainSub").textContent=target.type==="lesson"?"Урок №"+target.n:"Перемена";$("timerLabel").textContent="до начала";$("nextCaption").textContent="НАЧАЛО";$("nextName").textContent=target.type==="lesson"?target.name:"Перемена";$("nextTime").textContent=target.start}
+ document.querySelectorAll(".lesson").forEach(el=>{el.classList.toggle("current",target.type==="lesson"&&+el.dataset.lesson===target.n);let st=el.querySelector(".lesson-state");if(st)st.textContent=target.type==="lesson"&&+el.dataset.lesson===target.n?"СЕЙЧАС":""});
+}
+renderDayButtons();renderList();renderEditor();tick();setInterval(tick,1000);
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body></html>
